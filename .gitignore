@@ -1,0 +1,69 @@
+# Python and Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# Secrets
+.env
+*.key
+secrets*
+
+# Data and derived data (not shared)
+raw_videos/
+renamed_videos/
+renamed_private/
+frames_full/
+features_full/
+results_final/
+app_data/
+new_video_analysis/
+*.mp4
+*.mov
+*.webm
+*.avi
+*.mkv
+*.npz
+*.pkl
+*.joblib
+*.pt
+features_*.csv
+manifest*.csv
+test_lock*.csv
+exact_duplicates*.csv
+
+# Keep the README placeholders in data/ and models/
+data/*
+!data/README.md
+models/*
+!models/README.md
+
+# Editor and system files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*
+
+# Extra items seen in the project folder (never push)
+*.log
+*.task
+short_videos_to_remove.csv
+LOI*
+Completion*
+life_cycle_*.txt
+AI_UGC_*
+Real Videos/
+AI videos/
+youtube_real_motion/
+final_200_backup/
+pilot-100/
+check motion*/
+
+# Repo layout extras (not pushed)
+full_scale/models/
+anaconda_projects/
+*.db
+predictions_log.csv
