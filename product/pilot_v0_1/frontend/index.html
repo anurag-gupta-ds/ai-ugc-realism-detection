@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Realism Scoring Tool</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">Realism Scoring Tool <span class="beta-tag">Beta · v0.1</span></div>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <h1>Check how human your video looks</h1>
+      <p>Upload a video to get an AI-powered realism score based on facial expression and body movement analysis.</p>
+    </section>
+
+    <!-- Upload Card -->
+    <section class="upload-card" id="uploadCard">
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept="video/mp4,video/quicktime,video/webm" hidden>
+        <div class="dropzone-content" id="dropzoneContent">
+          <div class="upload-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 16V4M12 4l-4 4M12 4l4 4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="dz-title">Drag & drop your video here</p>
+          <p class="dz-sub">or click to browse &middot; MP4, MOV, WEBM &middot; up to 100MB</p>
+        </div>
+        <div class="file-selected" id="fileSelected" hidden>
+          <div class="file-info">
+            <span class="file-name" id="fileName"></span>
+            <span class="file-size" id="fileSize"></span>
+          </div>
+          <button class="btn-clear" id="clearBtn">&times;</button>
+        </div>
+      </div>
+      <button class="btn-primary" id="analyzeBtn" disabled>Analyze Video</button>
+    </section>
+
+    <!-- Processing State -->
+    <section class="processing-card" id="processingCard" hidden>
+      <div class="spinner"></div>
+      <p class="processing-text" id="processingText">Uploading video...</p>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </section>
+
+    <!-- Results -->
+    <section class="results-card" id="resultsCard" hidden>
+      <div class="score-block">
+        <svg class="score-ring" width="180" height="180" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="78" class="ring-bg"/>
+          <circle cx="90" cy="90" r="78" class="ring-fill" id="ringFill"/>
+        </svg>
+        <div class="score-center">
+          <span class="score-value" id="scoreValue">0.0</span>
+          <span class="score-max">/ 5.0</span>
+        </div>
+      </div>
+      <p class="score-label" id="scoreLabel">Realism Score</p>
+
+      <div class="stats-row">
+        <div class="stat">
+          <span class="stat-value" id="faceRate">–</span>
+          <span class="stat-label">Face Detection</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="poseRate">–</span>
+          <span class="stat-label">Pose Detection</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="frameCount">–</span>
+          <span class="stat-label">Frames Analyzed</span>
+        </div>
+      </div>
+
+      <button class="btn-secondary" id="analyzeAnotherBtn">Analyze Another Video</button>
+    </section>
+
+    <!-- Error -->
+    <section class="error-card" id="errorCard" hidden>
+      <p id="errorText">Something went wrong.</p>
+      <button class="btn-secondary" id="tryAgainBtn">Try Again</button>
+    </section>
+
+    <!-- Coming Soon -->
+    <section class="roadmap">
+      <h2>What's coming next</h2>
+      <div class="roadmap-grid">
+
+        <div class="roadmap-card">
+          <div class="rc-icon">🎯</div>
+          <div class="rc-title">Sub-Scores</div>
+          <p class="rc-desc">Separate scores for face, eyes, gestures, and body movement.</p>
+          <span class="rc-tag">Coming Soon</span>
+        </div>
+
+        <div class="roadmap-card">
+          <div class="rc-icon">🔍</div>
+          <div class="rc-title">Defect Analysis</div>
+          <p class="rc-desc">See exactly what's making a video look artificial.</p>
+          <span class="rc-tag">Coming Soon</span>
+        </div>
+
+        <div class="roadmap-card">
+          <div class="rc-icon">🤖</div>
+          <div class="rc-title">Real vs AI Detection</div>
+          <p class="rc-desc">Classify whether a video is real footage or AI-generated.</p>
+          <span class="rc-tag">Coming Soon</span>
+        </div>
+
+        <div class="roadmap-card">
+          <div class="rc-icon">✍️</div>
+          <div class="rc-title">Prompt Suggestions</div>
+          <p class="rc-desc">Get an improved prompt to regenerate a more realistic video.</p>
+          <span class="rc-tag">Coming Soon</span>
+        </div>
+
+        <div class="roadmap-card">
+          <div class="rc-icon">⏱️</div>
+          <div class="rc-title">Frame-Level Flagging</div>
+          <p class="rc-desc">Pinpoint the exact timestamps where realism breaks down.</p>
+          <span class="rc-tag">Coming Soon</span>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Early-stage model &middot; trained on a limited pilot dataset &middot; scores will improve as the model scales</p>
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

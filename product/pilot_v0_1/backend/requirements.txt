@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-multipart
+xgboost
+torch
+torch-geometric
+mediapipe
+opencv-python
+pandas
+numpy
