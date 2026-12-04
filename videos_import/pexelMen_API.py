@@ -1,7 +1,7 @@
 import requests
 
 # 🔑 Your Pexels API key
-API_KEY = "hbWhM0zTFYAObKVVL10YcSAbXMMcFF86hSVeIXZeA4ITue24PkdShTTB"
+API_KEY = __import__("os").environ["PEXELS_API_KEY"]
 headers = {"Authorization": API_KEY}
 
 # Queries you want to fetch
