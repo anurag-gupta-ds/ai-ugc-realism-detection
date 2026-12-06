@@ -67,7 +67,7 @@ The training videos (real phone-style clips and AI-generated clips), the frames,
 - A new text-to-video generation can still change the person; use the generator's character or reference option.
 
 ## Authors
-Anurag Gupta and Amey Wani, Dept. of Electronics and Telecommunication Engineering, Vishwakarma Institute of Technology, Pune. Supervisor: Jyoti Madake.
+Anurag Gupta
 
 ## Licence
 Not decided yet (to be agreed with the sponsor and supervisor). Until a licence file is added, all rights are reserved.
