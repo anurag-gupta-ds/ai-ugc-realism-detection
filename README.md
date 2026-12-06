@@ -1,76 +1,73 @@
-# 🎯 AI-UGC Realism Detection
+# AI-UGC Realism Detection
 
-> An end-to-end ML pipeline that scores how human-realistic AI-generated and real UGC (User-Generated Content) videos look — combining MediaPipe landmark extraction with XGBoost and Graph Neural Network models.
+An explainable evaluation layer for AI-generated user-generated-content (UGC) videos of people. It reads a finished video, scores how closely the person's appearance and movement resemble real phone-shot footage, shows what looks artificial, and turns that into advice for the generation prompt. It does not generate videos and works with any generator.
 
----
+![Result page](docs/screenshots/result.png)
 
-## 📌 Overview
+## What it does
+- **Verdict and score:** likely AI-generated / uncertain / likely real, with a realism score out of 10 and sub-scores out of 5 (Face, Gesture, Body, Camera and background; Eye is hidden because it is too weak).
+- **Explanation:** which features pushed the score towards AI (TreeSHAP) and which body parts mattered (occlusion).
+- **Timeline and frame view:** 5-second windows coloured green / yellow / red, with the frame numbers that look unreal (accurate to about 1 s).
+- **Prompt advice:** rule-based fixes that follow the direction of each defect, plus an optional Gemini rewrite that keeps your original prompt word for word and appends a short realism paragraph.
+- **Web app:** upload, progress bar, Stop button, video player, history, JSON and text report downloads.
+- Accepts videos from 2 seconds (clips under 5 seconds use XGBoost only and are less reliable).
 
-AI-generated video ads often look "almost real" but fall short on natural human motion — fixed eye gaze, robotic gestures, unnatural blinking. This project builds a **quality-intelligence layer** that evaluates any UGC-style video and predicts a human realism score, without needing to build another video-generation model.
+## How it works
+video, then frames (5 per second), then MediaPipe face and body landmarks, then 26 motion and appearance features (XGBoost) and a 95-point skeleton graph (ST-GCN), then fusion (0.2 ST-GCN), a calibrated score, explanations, timeline and prompt advice.
 
----
-
-## 🗂️ Repository Structure
-
-| Folder | Description |
-|---|---|
-| 📁 `videos_import/` | Video collection scripts (Pixabay, Pexels, YouTube) + AI-generated video collection *(in progress)* |
-| 📁 `pilot_100/` | 100-video pilot phase — notebooks, data, trained models, results |
-| 📁 `reports/` | Project reports, technical documentation, execution guides |
-
----
-
-## 🚦 Project Status
-
-| Phase | Status |
-|---|---|
-| Pipeline design & proposal | ✅ Complete |
-| Data collection (real videos) | ✅ Complete |
-| Pilot 100 — pipeline validation | ✅ Complete |
-| Full dataset scaling (1000 real + 1000 AI-generated) | 🔄 In progress |
-| Production model training | ⏳ Planned |
-| Product (web app) build | ⏳ Planned |
-
-👉 See [`pilot_100/README.md`](./pilot_100/README.md) for full pilot results.
-
----
-
-## 🧠 Tech Stack
-
-| Category | Tools |
-|---|---|
-| 🎥 Video Processing | OpenCV, FFmpeg, yt-dlp |
-| 🧍 Feature Extraction | MediaPipe (Face + Pose Landmarker) |
-| 🤖 ML Models | XGBoost, PyTorch + PyTorch Geometric (GNN) |
-| 🏷️ Annotation | Label Studio |
-| 📊 Data Handling | Pandas, NumPy, Scikit-learn |
-| 🔍 Explainability *(planned)* | SHAP |
-| ✍️ Prompt Optimization *(planned)* | Open-source LLM (Llama / Mistral) |
-| 🚀 Deployment *(planned)* | FastAPI + Streamlit / React |
-
----
-
-## 📈 Pilot Results Snapshot
-
-| Model | R² Score | Within ±1 point |
+## Results (cross-validated, grouped 5-fold)
+| Model (clip set) | AUC | Balanced accuracy |
 |---|---|---|
-| XGBoost (baseline) | **0.630** | **84.2%** |
-| Standard GNN (primary) | 0.038 | 66.7% |
+| XGBoost (all 2,236 training clips) | 0.888 | 0.805 |
+| XGBoost (705 clips, face in every frame) | 0.900 | - |
+| ST-GCN (same 705 clips) | 0.824 | - |
+| Fusion (same 705 clips) | 0.907 | 0.830 |
 
-*GNN underperforms at pilot scale (94 samples) — expected, and confirms the plan to scale to the full dataset before final evaluation.*
+Real clips wrongly called AI rise with motion: for XGBoost alone from 7% (calmest quarter) to 55% (busiest). The fusion gain over XGBoost is small and not conclusive. The score shows closeness to the training clips, not a human rating. See the paper in `docs/` for the full tables.
 
----
+## Pilot phase (100 clips)
+Before the full system, a pilot on 100 clips checked the pipeline end to end by predicting a 1 to 5 human realism rating (see `pilot_100/README.md`).
 
-## 🔮 Roadmap
+| Model | R2 | Within 1 point |
+|---|---|---|
+| XGBoost (baseline) | 0.630 | 84.2% |
+| GNN (94 samples) | 0.038 | 66.7% |
 
-- [x] Pipeline validation (pilot 100)
-- [ ] Scale to 1000 real + 1000 AI-generated videos
-- [ ] Retrain XGBoost + GNN on full dataset
-- [ ] Add SHAP-based defect explanation
-- [ ] Add real vs AI-generated classification
-- [ ] Add LLM-based prompt optimization
-- [ ] Build and deploy product UI
+The GNN was too small a sample at pilot scale, which led to the full-scale real-versus-AI system above.
 
----
+## Quick start
+1. Create an environment and install the packages: `pip install -r requirements.txt` (install PyTorch for your CUDA version first).
+2. Set `UGC_BASE` (your data and models folder), `UGC_SCRIPTS` (the `full_scale/scripts` folder) and `UGC_APP` (the `product/final_app` folder), and optionally `GEMINI_API_KEY` for the prompt rewrite (see `.env.example`).
+3. Prepare data with `full_scale/scripts/frame_extraction.py`, `full_scale/scripts/feature_extraction_w25.py` and `full_scale/scripts/extra_features_w25.py`, then run `full_scale/notebooks/stage5_final_system.ipynb` (Restart and Run All).
+4. Analyse one video in notebook section 10, or start the web app in section 11 and open http://127.0.0.1:8001.
 
-*This is an ongoing ML project — structure and results will evolve as the dataset scales.*
+## Project structure
+```
+pilot_100/        pilot phase on 100 clips: notebooks, features, pilot models
+full_scale/       final system (the model)
+  scripts/          data scripts and ugc_extract_hook.py
+  notebooks/        stage notebooks and the final system (history/ holds the earlier XGBoost notebooks)
+product/          web apps
+  final_app/        final web app: app_server.py and index.html
+  pilot_v0_1/       pilot web app (backend and frontend)
+reports/          paper, reports and code explanation
+videos_import/    data-collection notebook
+data/, models/    README only: the full-scale data and trained models are not shared
+```
+
+## Data and models
+The training videos (real phone-style clips and AI-generated clips), the frames, the landmarks, the feature tables and the private file mapping are not included: they come from other creators and AI tools. See `data/README.md` and `models/README.md`.
+
+## Limitations
+- Moderate accuracy (balanced accuracy about 0.80 to 0.83); fast-moving real clips are more often called AI.
+- Not tested on AI generators outside the training data.
+- The ST-GCN applies only when the face is visible in every frame (about 31% of clips); only the first 5 seconds are scored.
+- Clips of 2 to 5 seconds are not validated. Audio and lip-sync are not judged.
+- The timeline and the prompt advice are experimental and not validated against hand labels or before-and-after tests.
+- A new text-to-video generation can still change the person; use the generator's character or reference option.
+
+## Authors
+Anurag Gupta and Amey Wani, Dept. of Electronics and Telecommunication Engineering, Vishwakarma Institute of Technology, Pune. Supervisor: Jyoti Madake.
+
+## Licence
+To be decided with the sponsor and supervisor (see `LICENSE`).

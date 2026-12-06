@@ -1,0 +1,17 @@
+# Versions marked with a comment come from the paper or the installation log; run `pip freeze` on the project machine to pin the rest.
+numpy
+pandas
+scikit-learn
+joblib
+tqdm
+xgboost==1.6.2            # version stated in the paper
+opencv-python
+mediapipe>=0.10           # tasks API (face and pose landmarkers)
+# Install PyTorch for your CUDA version first: https://pytorch.org/get-started/locally/
+torch
+# Web app
+fastapi==0.162.2
+uvicorn==0.54.0
+python-multipart==0.0.33
+# Notebook
+jupyterlab
