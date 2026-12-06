@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI-UGC Realism Detection</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#475467;text-decoration:none;cursor:pointer}a:hover,a.on{color:#3538CD}
+.c{background:#FFFFFF;border:1px solid #E4E7EC;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px}.l{font-size:14px;font-weight:600;color:#475467}
+.t{font-size:15px;line-height:1.6;color:#344054}.t ul{margin:0;padding-left:20px}.t li{margin:4px 0}.m{font-size:13px;color:#475467;line-height:1.5}.h{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 8px;border-bottom:1px solid #EAECF0;text-align:left}th{color:#475467;font-weight:600}tr.r{cursor:pointer}tr.r:hover{background:#F9FAFB}
+textarea{font:inherit;font-size:14px;border:1px solid #D0D5DD;border-radius:8px;padding:10px;min-height:70px;width:100%;box-sizing:border-box}button:disabled{opacity:.5;cursor:default}</style></head><body>
+<div style="min-height:100%;background:#F4F6F8;font-family:Inter,system-ui,sans-serif;color:#101828">
+<header style="background:#FFFFFF;border-bottom:1px solid #E4E7EC"><div style="max-width:1200px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+<div style="display:flex;align-items:center;gap:12px"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#3538CD"></rect><path d="M8 21h5l3-8 5 15 4-11 2 4h5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div><div style="font-size:20px;font-weight:700;letter-spacing:-0.01em">AI-UGC Realism Detection</div><div style="font-size:13px;color:#475467">How real does an AI-generated video look, and how to improve it</div></div></div>
+<nav style="display:flex;gap:28px;font-size:15px;font-weight:500"><a data-v="analyze">Analyze</a><a data-v="how">How it works</a><a data-v="about">About</a></nav></div></header>
+<main style="max-width:1200px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:20px">
+<div id="analyze" style="display:flex;flex-direction:column;gap:20px"><section class="c"><div class="l">Analyze a video</div>
+<label id="drop" style="border:2px dashed #D0D5DD;border-radius:10px;padding:32px;text-align:center;cursor:pointer;background:#F9FAFB;font-size:15px;color:#475467"><input type="file" id="file" accept="video/*" hidden><span id="fname"><strong style="color:#101828">Drop a video here</strong> or click to choose</span></label>
+<div class="m">Needs: at least 2 seconds and a person visible, ideally the face in every frame. Clips under 5 seconds are scored by XGBoost only (no timeline, less reliable). For longer clips the first 5 seconds are scored and up to 15 seconds are read for the timeline.</div>
+<div style="font-size:14px;font-weight:600">Your original prompt (optional)</div><textarea id="prompt" placeholder="Paste the prompt you used to generate the video to get an improved version"></textarea>
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button id="go" disabled>Analyze</button><button id="stop">Stop</button></div>
+<div id="pbox" style="display:none"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><span id="pmsg" style="color:#475467"></span><strong id="ppct">0%</strong></div><div style="height:10px;background:#EAECF0;border-radius:999px"><div id="pfill" style="width:0%;height:10px;background:#3538CD;border-radius:999px;transition:width .3s"></div></div></div><div id="error"></div></section>
+<section class="c"><div class="l">Recent analyses</div><div id="histbody" class="m">Loading...</div></section></div>
+<div id="res" class="h" style="flex-direction:column;gap:20px"></div>
+<div id="how" class="h" style="flex-direction:column;gap:20px"><section class="c t"><div class="l">How it works</div><ul>
+<li>The video is sampled at 5 frames per second. Face and body landmarks are found, and motion and brightness features are measured.</li>
+<li>XGBoost scores these features. When the face is visible in every frame, an ST-GCN also scores the body and face movement, and it makes up 20% of the decision.</li>
+<li>The overall realism score (out of 10, with each sub-score out of 5) shows how close the clip is to the real videos the models learned from. It is not a human rating.</li>
+<li>Defects are the features that pushed the score towards AI. The timeline scores 5-second windows moved forward 1 s at a time.</li>
+<li>Prompt advice comes from those defects. An optional Gemini rewrite turns it into an improved prompt.</li></ul></section></div>
+<div id="about" class="h" style="flex-direction:column;gap:20px"><section class="c t"><div class="l">About</div>AI-UGC Realism Detection checks how real an AI-generated video of a person looks, explains what looks off, and suggests how to improve the generation prompt.</section>
+<section class="c t"><div class="l">Limitations</div><ul>
+<li><b>Accuracy:</b> cross-validated balanced accuracy is 0.805 (XGBoost alone) and 0.830 (with ST-GCN). About 1 in 5 real clips can be called AI, and about 1 in 5 AI clips are missed.</li>
+<li><b>Motion bias:</b> real clips with more motion are more often called AI.</li></ul>
+<table><tr><th>Motion level (calm to high)</th><th>0</th><th>1</th><th>2</th><th>3</th></tr><tr><td>XGBoost alone: real clips called AI</td><td>7%</td><td>11%</td><td>35%</td><td>55%</td></tr><tr><td>With ST-GCN: real clips called AI</td><td>9%</td><td>2%</td><td>24%</td><td>31%</td></tr></table>
+<ul><li><b>Coverage:</b> ST-GCN is used only when the face is visible in every frame (about 31% of training clips). Otherwise the score comes from XGBoost alone. Only the first 5 seconds are scored. Clips of 2 to 5 seconds are accepted but use XGBoost only, have no timeline and are less reliable (not validated).</li>
+<li><b>Weak parts:</b> the Eye sub-score is hidden because it is too weak. Gesture is only moderately reliable.</li>
+<li><b>Data:</b> about 2,300 phone-style clips. Not tested on AI generators outside the training data. Still or person-free videos can be flagged.</li>
+<li><b>Meaning:</b> the score is relative to the training videos, not proof. The defect list shows what pushed the score, not a confirmed flaw.</li>
+<li><b>Experimental:</b> the timeline and prompt advice are not validated. The rewrite uses Gemini's free tier, so avoid sensitive prompts.</li></ul></section></div>
+</main></div>
+<script>
+const $=id=>document.getElementById(id),E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const C="background:#FFFFFF;border:1px solid #E4E7EC;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px",L="font-size:14px;font-weight:600;color:#475467",
+T="font-size:12px;font-weight:600;background:#FFFAEB;color:#B54708;padding:3px 10px;border-radius:999px",
+B="font:inherit;font-size:14px;font-weight:600;background:#FFFFFF;border:1px solid #D0D5DD;border-radius:8px;padding:10px 16px;cursor:pointer;color:#101828",
+BP=B.replace("#FFFFFF;border:1px solid #D0D5DD","#3538CD;border:1px solid #3538CD").replace("color:#101828","color:#FFFFFF"),G="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px";
+const pill=(t,bg,fg,x="font-size:12px;padding:2px 8px")=>`<span style="${x};font-weight:600;background:${bg};color:${fg};border-radius:999px">${E(t)}</span>`;
+const VD={"likely AI-generated":["Likely AI-generated","#FEF3F2","#B42318"],"likely real":["Likely real","#ECFDF3","#027A48"],"uncertain":["Uncertain","#FFFAEB","#B54708"]};
+$("go").style.cssText=BP;let cur=null,file=null;
+function view(v){["analyze","res","how","about"].forEach(x=>$(x).style.display=x===v?"flex":"none");document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v||(v==="res"&&a.dataset.v==="analyze")));if(v==="analyze")hist();window.scrollTo(0,0)}
+document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>view(a.dataset.v));
+function pick(f){file=f;$("fname").innerHTML="<strong style='color:#101828'>"+E(f.name)+"</strong> ("+(f.size/1e6).toFixed(1)+" MB)";$("go").disabled=false}
+$("file").onchange=e=>e.target.files[0]&&pick(e.target.files[0]);
+$("drop").ondragover=e=>e.preventDefault();$("drop").ondrop=e=>{e.preventDefault();e.dataTransfer.files[0]&&pick(e.dataTransfer.files[0])};
+let job=null,xhr=null,poll=null;
+function resetUpload(){if(job||xhr)return;file=null;$("file").value="";$("fname").innerHTML="<strong style='color:#101828'>Drop a video here</strong> or click to choose";$("prompt").value="";$("go").disabled=true;$("error").innerHTML="";$("pbox").style.display="none"}
+const setP=(v,m)=>{$("pbox").style.display="block";$("pfill").style.width=Math.round(v)+"%";$("ppct").textContent=Math.round(v)+"%";$("pmsg").textContent=m};
+const errBox=t=>`<div style="background:#FEF3F2;color:#B42318;border-radius:10px;padding:12px 14px;font-size:14px">${E(t)}</div>`;
+function idle(html){clearInterval(poll);xhr=null;job=null;$("pbox").style.display="none";$("go").disabled=!file;$("stop").style.display="none";$("error").innerHTML=html||""}
+$("go").onclick=()=>{const fd=new FormData();fd.append("video",file);fd.append("prompt",$("prompt").value);
+ $("go").disabled=true;$("stop").style.display="inline-block";$("error").innerHTML="";setP(0,"Uploading video");
+ xhr=new XMLHttpRequest();xhr.open("POST","/api/analyze");
+ xhr.upload.onprogress=e=>{if(e.lengthComputable)setP(10*e.loaded/e.total,"Uploading video")};
+ xhr.onerror=()=>idle(errBox("Could not reach the server. Is it running?"));
+ xhr.onload=()=>{let j={};try{j=JSON.parse(xhr.responseText)}catch(e){}
+  if(xhr.status!==200||!j.job)return idle(errBox(j.error||"Upload failed"));
+  job=j.job;poll=setInterval(async()=>{try{const s=await (await fetch("/api/status/"+job)).json();
+   if(s.done&&s.error)return idle(s.stopped?`<div class="m">Stopped.</div>`:errBox(s.error));
+   setP(s.pct,s.msg);if(s.done&&s.report){const r=s.report;idle();render(r);view("res")}}catch(e){}},600)};
+ xhr.send(fd)};
+$("stop").onclick=()=>{if(xhr&&!job){xhr.abort();return idle(`<div class="m">Stopped.</div>`)}
+ if(job){$("pmsg").textContent="Stopping...";fetch("/api/cancel/"+job,{method:"POST"})}};
+$("stop").style.cssText=B+";color:#B42318;display:none";
+function frameView(w,tl,fps){
+ const n=Math.round(w[w.length-1].end_s*5),thr=tl.threshold,bd=tl.band??0.1,sc=[];
+ for(let i=0;i<n;i++){const t=i/5,v=w.filter(x=>x.p_ai!=null&&x.start_s<=t&&t<x.end_s).map(x=>x.p_ai);sc.push(v.length?v.reduce((a,b)=>a+b)/v.length:null)}
+ const cl=sc.map(s=>s==null?-1:s>=thr?2:s>=thr-bd?1:0),F=i=>fps?Math.round(i*fps/5):i,
+  rng=(a,b)=>fps?`frames ${F(a)} to ${F(b+1)-1} (${(a/5).toFixed(1)} to ${((b+1)/5).toFixed(1)} s)`:`${(a/5).toFixed(1)} to ${((b+1)/5).toFixed(1)} s`;
+ const runs=k=>{const o=[];let s=null;cl.forEach((c,i)=>{if(c===k&&s===null)s=i;if(s!==null&&(c!==k||i===n-1)){o.push(rng(s,c===k?i:i-1));s=null}});return o},ai=runs(2),un=runs(1),ms=tl.most_suspicious;
+ const strip=cl.map((c,i)=>`<div title="${fps?"frame "+F(i):"time "+(i/5).toFixed(1)+" s"}: ${sc[i]==null?"not scored":sc[i].toFixed(2)}" style="flex:1;background:${c<0?"#EAECF0":["#12B76A","#F79009","#D92D20"][c]}"></div>`).join("");
+ return `<div style="font-size:13px;font-weight:600;color:#475467;margin-top:4px">Frame-level view</div><div style="display:flex;gap:1px;height:22px;border-radius:4px;overflow:hidden">${strip}</div>
+ <div style="display:flex;justify-content:space-between;font-size:13px;color:#475467"><span>${fps?"frame 0":"0 s"}</span><span>${fps?"frame "+(F(n)-1):(n/5)+" s"}</span></div>
+ <div style="font-size:14px;color:#101828;line-height:1.6"><strong>${ai.length?"Frames that look AI-generated: "+E(ai.join("; "))+".":"No frames clearly look AI-generated."}</strong>${un.length?" Unclear: "+E(un.join("; "))+".":""}${ms?" Most suspicious: "+E(rng(Math.round(ms.from_s*5),Math.round(ms.to_s*5)-1))+".":""}</div>
+ <div class="m">${fps?"Frame numbers are the original video's, counting from 0. ":""}The model scores 5-second windows, not single frames, so each frame's color is the average of the windows that include it. Treat it as accurate to about 1 second.</div>`}
+const lvl=(s,a,b)=>s<a?0:s<b?1:2,BAR=["#D92D20","#F79009","#12B76A"];
+function render(r){cur=r;const v=VD[r.verdict]||VD.uncertain,isReal=r.verdict==="likely real",d=r.defects||{},tl=r.timeline||{},pa=r.prompt_advice||{},inf=r.info||{},sc=r.realism_score,k=lvl(sc,40,60),m=Math.abs(r.p_ai-r.threshold),
+ conf=r.verdict==="uncertain"||m<0.05?["Close call","#FFFAEB","#B54708"]:m<0.2?["Moderate margin","#FFFAEB","#B54708"]:["Clear margin","#ECFDF3","#027A48"],
+ st=r.p_stgcn!=null;
+ const sub=Object.entries(r.sub_scores||{}).map(([n,s])=>{const lo=(s.note||"").startsWith("weaker")?` <span style="font-size:12px;background:#FFFAEB;color:#B54708;padding:2px 8px;border-radius:999px;margin-left:6px">lower confidence</span>`:"";
+  return s.score==null?`<div><div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;margin-bottom:6px"><span>${E(n)}</span><span style="color:#475467;font-weight:500">not available</span></div><div style="height:10px;background:#EAECF0;border-radius:999px"></div><div style="font-size:13px;color:#475467;margin-top:6px">${E(s.note)}</div></div>`
+  :`<div><div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;margin-bottom:6px"><span>${E(n)}${lo}</span><span>${(s.score/20).toFixed(1)}<span style="color:#475467;font-weight:500"> / 5</span></span></div><div style="height:10px;background:#EAECF0;border-radius:999px"><div style="width:${s.score}%;height:10px;background:${BAR[lvl(s.score,40,60)]};border-radius:999px"></div></div></div>`}).join("");
+ const SV=[["High","#FEF3F2","#B42318"],["Medium","#FFFAEB","#B54708"],["Low","#F2F4F7","#475467"]];
+ const defs=(d.what_xgboost_shap||[]).map(f=>{const sv=SV[f.z==null?2:Math.abs(f.z)>=2?0:Math.abs(f.z)>=1?1:2],w=String(f.what);
+  return `<div style="border:1px solid #EAECF0;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600">${pill(sv[0],sv[1],sv[2])}${E(f.group)}: ${E(w.split(" is ")[0])}</div><div style="font-size:14px;color:#475467;line-height:1.5">${E(w.charAt(0).toUpperCase()+w.slice(1))}.</div></div>`}).join("")
+  ||`<div style="font-size:14px;color:#475467">No measured feature pushes towards AI.</div>`;
+ const occ=(d.where_stgcn_occlusion&&st)?`<div class="m">Where (ST-GCN): ${d.where_stgcn_occlusion.slice(0,4).map(o=>E(o.part)+" "+(o.contribution>=0?"+":"")+o.contribution.toFixed(2)).join(", ")}</div>`:"";
+ let tlh;if(tl.available){const w=tl.windows,fs=(tl.flagged_segments||[]).map(s=>s.from_s.toFixed(1)+" s to "+s.to_s.toFixed(1)+" s").join(", "),ms=tl.most_suspicious,end=w[w.length-1].end_s,fz=w.length>8?"12px":"13px";
+  const TB=[["#D1FADF","#12B76A"],["#FEF0C7","#F79009"],["#FEE4E2","#D92D20"]];
+  tlh=`<div style="display:flex;gap:4px;font-size:${fz};font-weight:600;text-align:center">${w.map(x=>{const q=x.p_ai==null?null:x.p_ai>=tl.threshold?2:x.p_ai>=tl.threshold-(tl.band??0.1)?1:0;return `<div title="${x.start_s}-${x.end_s} s" style="flex:1;padding:12px 0 8px;background:${q==null?"#F2F4F7":TB[q][0]};border-bottom:4px solid ${q==null?"#D0D5DD":TB[q][1]};border-radius:6px 6px 0 0">${x.p_ai==null?"n/a":x.p_ai.toFixed(2)}</div>`}).join("")}</div>
+  <div style="display:flex;justify-content:space-between;font-size:13px;color:#475467"><span>0 s</span><span>${Math.round(end/2)} s</span><span>${Math.round(end)} s</span></div>
+  <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#475467"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#12B76A;margin-right:6px"></i>Looks real</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#F79009;margin-right:6px"></i>Unclear</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#D92D20;margin-right:6px"></i>Looks AI-generated</span></div>
+  <div style="font-size:14px;color:#101828;line-height:1.5"><strong>${fs?"Looks AI-generated: "+fs+".":"No stretch clearly looks AI-generated."}</strong>${ms?` Most suspicious part: ${ms.from_s.toFixed(0)} to ${ms.to_s.toFixed(0)} s.`:""} Each block is a 5-second window, moved forward 1 s at a time.</div>
+  ${frameView(w,tl,inf.fps)}
+  <div class="m">Colors compare each window with the ST-GCN decision threshold (${tl.threshold.toFixed(2)}). Windows are scored by a model trained on whole clips, not by frame-level labels, so treat them as hints.</div>`}
+ else tlh=`<div style="font-size:14px;color:#475467;line-height:1.5">${E(tl.note||"Timeline not available for this clip.")}</div>`;
+ const adv=(pa.advice||[]).map(a=>`<li>${E(a.charAt(0).toUpperCase()+a.slice(1))}</li>`).join("")||`<li style="color:#475467">No measured feature calls for changes.</li>`;
+ const rw=pa.rewritten_prompt?`<div style="background:#F9FAFB;border:1px solid #EAECF0;border-radius:10px;padding:14px;font-size:14px;color:#344054;line-height:1.6">Improved prompt (your original text is kept word for word, realism details are added at the end):<br><span id="rw" style="white-space:pre-wrap">${E(pa.rewritten_prompt)}</span></div><div class="m">A new generation can still change the person. To keep the same character, use the video tool's character or reference-image option.</div>`:(r.prompt_given?`<div class="m">The rewrite is not available${pa.rewrite_error?": "+E(pa.rewrite_error):" right now"}. The advice above still applies.</div>`:"");
+ const notes=(r.caveats||[]).filter(c=>!c.startsWith("population:")).map(c=>`<div style="background:#FFFAEB;color:#B54708;border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5">${E(c)}</div>`).join("");
+ const vid=r.id?`<section style="${C}"><div style="${L}">Video</div><video controls preload="metadata" src="/api/video/${E(r.id)}" style="width:100%;max-height:340px;border-radius:10px;background:#101828" onerror="this.parentNode.style.display='none'"></video></section>`:"";
+ const meta=[inf.duration_s!=null?inf.duration_s+" s":"",(r.frames_scored&&r.frames_scored<25?"all "+(r.frames_scored/5).toFixed(1)+" s scored ("+r.frames_scored+" frames)":"first 5 s scored ("+(r.frames_scored||25)+" frames)"),(r.face_visible_pct??inf.face_visible_pct)!=null?"face visible in "+(r.face_visible_pct??inf.face_visible_pct)+"% of those frames":""].filter(Boolean).join(" · ");
+ $("res").innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px"><div><div style="font-size:24px;font-weight:700">${E(r.clip)}</div><div style="font-size:14px;color:#475467">${E(meta)}</div></div>
+ <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button style="${B};color:#3538CD;border-color:#3538CD" onclick="resetUpload();view('analyze')">Upload new video to re-test</button><button style="${B}" onclick="dl('json')">Download JSON</button><button style="${BP}" onclick="dl('txt')">Download report</button></div></div>
+ ${vid}<div style="${G}"><section style="${C}"><div style="${L}">Verdict</div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:22px;font-weight:700;background:${v[1]};color:${v[2]};padding:8px 16px;border-radius:10px">${v[0]}</span>${pill(conf[0],conf[1],conf[2],"font-size:14px;padding:6px 12px")}</div>
+ <div style="font-size:15px;color:#475467;line-height:1.5">Probability of AI: <strong style="color:#101828">${r.p_ai.toFixed(2)}</strong>, ${r.p_ai>=r.threshold?"above":"below"} the decision threshold of ${r.threshold.toFixed(2)}.</div>
+ <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #EAECF0;padding-top:14px;font-size:14px"><div style="display:flex;justify-content:space-between"><span style="color:#475467">XGBoost (${st?"80% of the decision":"100% of the decision"})</span><strong>${r.p_xgboost.toFixed(2)}</strong></div><div style="display:flex;justify-content:space-between"><span style="color:#475467">ST-GCN (${st?"20% of the decision":"not used for this clip"})</span><strong>${st?r.p_stgcn.toFixed(2):"n/a"}</strong></div></div>${r.ai_logit!=null?`<div class="m">AI-likeness (log-odds): <strong style="color:#101828">${r.ai_logit}</strong>. Lower means more real-looking. Use it to compare attempts when the score is at its lowest value.</div>`:""}${notes}</section>
+ <section style="${C}"><div style="${L}">Overall realism score</div><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:64px;font-weight:700;line-height:1;color:${["#B42318","#B54708","#027A48"][k]}">${(sc/10).toFixed(1)}</span><span style="font-size:20px;color:#475467">/ 10</span>${pill(["Low","Medium","High"][k],["#FEF3F2","#FFFAEB","#ECFDF3"][k],["#B42318","#B54708","#027A48"][k],"margin-left:8px;font-size:14px;padding:4px 10px")}</div>
+ <div style="position:relative;height:14px;border-radius:999px;background:linear-gradient(90deg,#D92D20 0%,#F79009 50%,#12B76A 100%)"><div style="position:absolute;left:${Math.min(Math.max(sc,1),99)}%;top:-5px;width:4px;height:24px;background:#101828;border-radius:2px"></div></div>
+ <div style="display:flex;justify-content:space-between;font-size:13px;color:#475467"><span>Looks AI-made</span><span>Looks like real footage</span></div><div class="m">Higher means more like the real videos the model learned from. It is not a human rating.</div></section></div>
+ <div style="${G}"><section style="${C};gap:18px"><div style="${L}">Sub-scores</div>${sub}</section><section style="${C}"><div style="${L}">${isReal?"What stands out (the clip is judged real, so these are not defects)":"Defects found"}</div>${defs}${occ}</section></div>
+ <div style="${G}"><section style="${C}"><div style="display:flex;justify-content:space-between;align-items:center"><div style="${L}">Timeline: where it looks AI</div><span style="${T}">Experimental</span></div>${tlh}</section>
+ <section style="${C}"><div style="display:flex;justify-content:space-between;align-items:center"><div style="${L}">Prompt advice</div><span style="${T}">Experimental</span></div>${isReal?`<div class="m">Optional: the clip is judged real.</div>`:""}<ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.7">${adv}</ul>${rw}
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button style="${B}" onclick="cp(this)">Copy prompt</button></div></section></div>
+ <footer style="font-size:13px;color:#475467;line-height:1.6;padding:8px 0 24px">Scores come from models trained on landmark, motion and brightness features. They show how much a video looks like the real videos the models learned from, not how a person would rate it. Real clips with a lot of motion are sometimes called AI. Experimental outputs are labeled.</footer>`}
+function cp(b){const t=$("rw")?$("rw").textContent:((cur.prompt_advice||{}).advice||[]).join("\n");navigator.clipboard.writeText(t);b.textContent="Copied"}
+function dl(k){const o={...cur};const txt=o.report_text;delete o.report_text;const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([k==="json"?JSON.stringify(o,null,2):(txt||JSON.stringify(o,null,2))],{type:"text/plain"}));a.download=(cur.id||"report")+(k==="json"?".json":".txt");a.click()}
+async function hist(){const b=$("histbody");try{const rows=await (await fetch("/api/history")).json();
+ b.innerHTML=rows.length?`<table><tr><th>Video</th><th>When</th><th>Verdict</th><th>Score</th></tr>${rows.map(r=>`<tr class="r" onclick="openRep('${E(r.id)}')"><td>${E(r.clip)}</td><td>${E(r.created)}</td><td>${E(r.verdict)}</td><td>${r.realism_score==null?"":(r.realism_score/10).toFixed(1)+" / 10"}</td></tr>`).join("")}</table>`:"No analyses yet."}catch(e){b.textContent="Could not load history."}}
+async function openRep(id){render(await (await fetch("/api/report/"+id)).json());view("res")}
+view("analyze");
+</script></body></html>
