@@ -2,7 +2,7 @@
 
 An explainable evaluation layer for AI-generated user-generated-content (UGC) videos of people. It reads a finished video, scores how closely the person's appearance and movement resemble real phone-shot footage, shows what looks artificial, and turns that into advice for the generation prompt. It does not generate videos and works with any generator.
 
-![Result page](docs/screenshots/result.png)
+![Result page](reports/screenshots/video-socre-prediction-look.png)
 
 ## What it does
 - **Verdict and score:** likely AI-generated / uncertain / likely real, with a realism score out of 10 and sub-scores out of 5 (Face, Gesture, Body, Camera and background; Eye is hidden because it is too weak).
@@ -23,7 +23,7 @@ video, then frames (5 per second), then MediaPipe face and body landmarks, then 
 | ST-GCN (same 705 clips) | 0.824 | - |
 | Fusion (same 705 clips) | 0.907 | 0.830 |
 
-Real clips wrongly called AI rise with motion: for XGBoost alone from 7% (calmest quarter) to 55% (busiest). The fusion gain over XGBoost is small and not conclusive. The score shows closeness to the training clips, not a human rating. See the paper in `docs/` for the full tables.
+Real clips wrongly called AI rise with motion: for XGBoost alone from 7% (calmest quarter) to 55% (busiest). The fusion gain over XGBoost is small and not conclusive. The score shows closeness to the training clips, not a human rating. The full tables are in the project report.
 
 ## Pilot phase (100 clips)
 Before the full system, a pilot on 100 clips checked the pipeline end to end by predicting a 1 to 5 human realism rating (see `pilot_100/README.md`).
@@ -50,7 +50,7 @@ full_scale/       final system (the model)
 product/          web apps
   final_app/        final web app: app_server.py and index.html
   pilot_v0_1/       pilot web app (backend and frontend)
-reports/          paper, reports and code explanation
+reports/          screenshots and documents
 videos_import/    data-collection notebook
 data/, models/    README only: the full-scale data and trained models are not shared
 ```
@@ -70,4 +70,4 @@ The training videos (real phone-style clips and AI-generated clips), the frames,
 Anurag Gupta and Amey Wani, Dept. of Electronics and Telecommunication Engineering, Vishwakarma Institute of Technology, Pune. Supervisor: Jyoti Madake.
 
 ## Licence
-To be decided with the sponsor and supervisor (see `LICENSE`).
+Not decided yet (to be agreed with the sponsor and supervisor). Until a licence file is added, all rights are reserved.
