@@ -2,6 +2,8 @@
 
 An explainable evaluation layer for AI-generated user-generated-content (UGC) videos of people. It reads a finished video, scores how closely the person's appearance and movement resemble real phone-shot footage, shows what looks artificial, and turns that into advice for the generation prompt. It does not generate videos and works with any generator.
 
+Built as a project internship at Website Vikreta. Testing on their videos shaped two features: a prompt rewrite that keeps your original prompt word for word, and a 2-second minimum clip length.
+
 ![Result page](reports/screenshots/video-socre-prediction-look.png)
 
 ## What it does
