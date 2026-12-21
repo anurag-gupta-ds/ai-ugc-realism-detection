@@ -4,7 +4,7 @@ An explainable evaluation layer for AI-generated user-generated-content (UGC) vi
 
 Built as a project internship at Website Vikreta. Testing on their videos shaped two features: a prompt rewrite that keeps your original prompt word for word, and a 2-second minimum clip length.
 
-![Result page](reports/screenshots/video-socre-prediction-look.png)
+![Result page](reports/screenshots/video-socre-prediction-look_.png)
 
 ## What it does
 - **Verdict and score:** likely AI-generated / uncertain / likely real, with a realism score out of 10 and sub-scores out of 5 (Face, Gesture, Body, Camera and background; Eye is hidden because it is too weak).
@@ -17,8 +17,8 @@ Built as a project internship at Website Vikreta. Testing on their videos shaped
 ## Screenshots
 | | |
 |---|---|
-| <img src="reports/screenshots/front-end-video-upload.png" width="420" alt="Upload page"><br>**1. Upload page** | <img src="reports/screenshots/video-socre-prediction-look.png" width="420" alt="Verdict and realism score"><br>**2. Verdict and realism score** |
-| <img src="reports/screenshots/features-analyzed-video.png" width="420" alt="Features analysed"><br>**3. Features analysed** |
+| <img src="reports/screenshots/front-end-video-upload_.png" width="420" alt="Upload page"><br>**1. Upload page** | <img src="reports/screenshots/video-socre-prediction-look_.png" width="420" alt="Verdict and realism score"><br>**2. Verdict and realism score** |
+| <img src="reports/screenshots/features-analyzed-video_.png" width="420" alt="Features analysed"><br>**3. Features analysed** |
 
 ## How it works
 video, then frames (5 per second), then MediaPipe face and body landmarks, then 26 motion and appearance features (XGBoost) and a 95-point skeleton graph (ST-GCN), then fusion (0.2 ST-GCN), a calibrated score, explanations, timeline and prompt advice.
