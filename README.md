@@ -14,6 +14,12 @@ Built as a project internship at Website Vikreta. Testing on their videos shaped
 - **Web app:** upload, progress bar, Stop button, video player, history, JSON and text report downloads.
 - Accepts videos from 2 seconds (clips under 5 seconds use XGBoost only and are less reliable).
 
+## Screenshots
+| | |
+|---|---|
+| <img src="reports/screenshots/front-end-video-upload.png" width="420" alt="Upload page"><br>**1. Upload page** | <img src="reports/screenshots/video-socre-prediction-look.png" width="420" alt="Verdict and realism score"><br>**2. Verdict and realism score** |
+| <img src="reports/screenshots/features-analyzed-video.png" width="420" alt="Features analysed"><br>**3. Features analysed** |
+
 ## How it works
 video, then frames (5 per second), then MediaPipe face and body landmarks, then 26 motion and appearance features (XGBoost) and a 95-point skeleton graph (ST-GCN), then fusion (0.2 ST-GCN), a calibrated score, explanations, timeline and prompt advice.
 
