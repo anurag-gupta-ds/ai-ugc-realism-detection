@@ -5,9 +5,14 @@ An explainable evaluation layer for AI-generated user-generated-content (UGC) vi
 Built as a project internship at Website Vikreta. Testing on their videos shaped two features: a prompt rewrite that keeps your original prompt word for word, and a 2-second minimum clip length.
 
 
-| 1. Video upload interface | 2. Realism score & verdict | 3. Feature & timeline analysis |
-| :---: | :---: | :---: |
-| ![Video upload](reports/screenshots/front-end-video-upload_.png) | ![Result page](reports/screenshots/video-socre-prediction-look_.png) | ![Analyzed features](reports/screenshots/features-analyzed-video_.png) |
+### 1. Video upload interface
+![Video upload](reports/screenshots/front-end-video-upload_.png)
+
+### 2. Realism score & verdict
+![Result page](reports/screenshots/video-socre-prediction-look_.png)
+
+### 3. Feature & timeline analysis
+![Analyzed features](reports/screenshots/features-analyzed-video_.png)
 
 ## What it does
 - **Verdict and score:** likely AI-generated / uncertain / likely real, with a realism score out of 10 and sub-scores out of 5 (Face, Gesture, Body, Camera and background; Eye is hidden because it is too weak).
