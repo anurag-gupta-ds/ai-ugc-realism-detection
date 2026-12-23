@@ -2,7 +2,7 @@
 
 An explainable evaluation layer for AI-generated user-generated-content (UGC) videos of people. It reads a finished video, scores how closely the person's appearance and movement resemble real phone-shot footage, shows what looks artificial, and turns that into advice for the generation prompt. It does not generate videos and works with any generator.
 
-Built as a project internship at Website Vikreta. Testing on their videos shaped two features: a prompt rewrite that keeps your original prompt word for word, and a 2-second minimum clip length.
+Industry project sponsored by **Website Vikreta** (mentor: **Shubham Gujarathi**), built at **Vishwakarma Institute of Technology (VIT), Pune** under the guidance of **Prof. Jyoti Madake**. Testing on Website Vikreta's videos shaped two features: a prompt rewrite that keeps your original prompt word for word, and a 2-second minimum clip length.
 
 
 ### 1. Video upload interface
