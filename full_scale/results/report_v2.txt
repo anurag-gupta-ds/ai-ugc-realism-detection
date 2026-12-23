@@ -1,0 +1,149 @@
+clips with complete features: 2351 | real 1213 | ai 1138 | old 2001 | new 350
+26 features used: ['face_detection_rate', 'pose_detection_rate', 'eye_openness_mean', 'eye_openness_std', 'blink_rate', 'mouth_open_mean', 'mouth_open_std', 'head_yaw_mean', 'head_yaw_std', 'shoulder_diff_mean', 'shoulder_diff_std', 'wrist_l_motion', 'wrist_r_motion', 'has_face_data', 'motion_jerk', 'frozen_frame_ratio', 'head_pitch_std', 'smile_intensity', 'optical_flow_mag', 'torso_lean_angle', 'flow_camera', 'flow_person_resid', 'flow_bg_resid', 'face_nonrigid_motion', 'face_brightness_flicker', 'bg_brightness_flicker']
+clips put into duplicate groups: 330
+locked test clips: 90 (49 real / 41 ai) | training pool: 2261
+training clips removed because they come from the SAME source video as a locked test clip: 25
+final training pool: 2236 (1139 real / 1097 ai)
+
+class counts per motion quartile (0 = calmest, 3 = most motion):
+    real   ai
+mq           
+0    407  152
+1    330  229
+2    242  317
+3    160  399
+
+5-fold grouped CV ready. Validation sizes: [443, 453, 445, 452, 443]
+
+hyper-parameter search (5-fold grouped CV, baseline weights):
+ d   lr   n  mcw    auc  mean_motion_group_auc
+ 6 0.05 300    1 0.8914                 0.8553
+ 4 0.05 300    1 0.8900                 0.8534
+ 4 0.05 600    1 0.8895                 0.8542
+ 3 0.05 300    1 0.8892                 0.8548
+ 6 0.05 600    1 0.8889                 0.8529
+ 3 0.05 300    5 0.8881                 0.8541
+
+best config: {'d': 6, 'lr': 0.05, 'n': 300, 'mcw': 1}
+
+baseline        : overall AUC 0.8914 | mean AUC inside motion groups 0.8553 | per group {0: 0.938, 1: 0.909, 2: 0.817, 3: 0.758}
+motion-balanced : overall AUC 0.8883 | mean AUC inside motion groups 0.8567 | per group {0: 0.937, 1: 0.908, 2: 0.821, 3: 0.76}
+chosen variant: balanced (rule: the one with the higher mean AUC inside motion groups, because it cannot lean on 'more motion = AI')
+
+threshold chosen on the cross-validated predictions: 0.50
+cross-validated: AUC 0.8883 | accuracy 0.8046 | balanced accuracy 0.8047 | F1(ai) 0.8032
+confusion matrix [rows real/ai, columns predicted real/ai]:
+ [[907 232]
+ [205 892]]
+
+AUC by orientation:
+  horizontal n=  728 (real 598, ai 130) AUC 0.8311
+  vertical   n= 1508 (real 541, ai 967) AUC 0.8637
+
+accuracy by source (shows which AI tools / real sets are hard):
+                                             n class  accuracy
+source                                                        
+yt_real_vertical                           111  real     0.396
+yt_real_horizontal                          15  real     0.600
+Anurag_AI_Videos                           118    ai     0.695
+Amey_AI_Videos                             487    ai     0.749
+Anurag_AI_Videos/imagine art                34    ai     0.765
+real_men                                   499  real     0.808
+real_women                                 514  real     0.877
+Anurag_AI_Videos/Digen                      59    ai     0.881
+Anurag_AI_Videos/Symphony Creative Studio  268    ai     0.888
+Anurag_AI_Videos/Google Vids                22    ai     0.955
+ai_calm                                    109    ai     0.991
+
+the NEW clips only (calm AI vs real with motion):
+  calm AI caught (recall)      : 0.991  (n=109)
+  real motion kept as real     : 0.421  (n=126)
+  AUC on new clips only        : 0.9670
+
+AUC using ONLY file metadata (width, height, fps, length): 0.9603  <- these columns are NOT used by the model
+single-feature AUC (folded, 0.5 = useless):
+              feature   auc
+    flow_person_resid 0.724
+     optical_flow_mag 0.701
+  face_detection_rate 0.697
+       mouth_open_std 0.690
+        has_face_data 0.674
+bg_brightness_flicker 0.663
+     torso_lean_angle 0.660
+        flow_bg_resid 0.658
+
+model trained on the OLD clips only, applied to all 350 NEW clips:
+  AUC 0.8218 | calm AI caught 0.980 | real motion kept real 0.225
+  (a low number here is the reason the 350 new clips were needed; the final model below is trained on everything)
+
+================ LOCKED TEST SET (used once) ================
+clips: 90 | AUC 0.9562 (95% interval 0.906 to 0.991)
+accuracy 0.6444 | balanced accuracy 0.6715 | F1(ai) 0.7143 | threshold 0.50
+confusion matrix [rows real/ai, columns predicted real/ai]:
+ [[18 31]
+ [ 1 40]]
+
+locked test by group:
+  ai    vertical   n= 41 accuracy 0.976
+  real  horizontal n=  5 accuracy 0.800
+  real  vertical   n= 44 accuracy 0.318
+
+Note: locked clips can share a CHANNEL with training clips (same source videos were removed). The grouped cross-validation above is the stricter estimate.
+
+top features:
+              feature  importance
+       mouth_open_std      0.1414
+ face_nonrigid_motion      0.0564
+      smile_intensity      0.0490
+    flow_person_resid      0.0487
+  face_detection_rate      0.0449
+          motion_jerk      0.0448
+      mouth_open_mean      0.0438
+  pose_detection_rate      0.0422
+   frozen_frame_ratio      0.0391
+bg_brightness_flicker      0.0375
+
+STAGE 3b: variants compared by 5-fold grouped cross-validation (accuracy of each group at the variant's own threshold):
+                     variant   auc  mean_motion_grp_auc  thr  new_ai  new_real  old_ai  old_real  group_bal_acc  worst_group
+B no detection-rate features 0.886                0.852 0.90   0.972     0.865   0.461     0.971          0.817        0.461
+                   D = B + C 0.889                0.860 0.84   0.982     0.778   0.554     0.955          0.817        0.554
+ A current (motion-balanced) 0.888                0.857 0.89   0.972     0.833   0.483     0.968          0.814        0.483
+ C old/new + motion balanced 0.885                0.854 0.85   0.972     0.778   0.528     0.959          0.809        0.528
+        E no motion features 0.827                0.807 0.84   0.982     0.849   0.430     0.942          0.801        0.430
+   F no motion, no detection 0.817                0.796 0.89   0.954     0.881   0.358     0.964          0.789        0.358
+
+winner by cross-validation (highest average accuracy over old-real, old-ai, new-real, new-ai): B no detection-rate features | threshold 0.90
+
+================ SECOND LOOK AT THE LOCKED TEST SET (disclosure: it was already used once for model A above) ================
+model A : AUC 0.9562 | accuracy 0.6444 | balanced accuracy 0.6715 (threshold 0.50)
+B no detection-rate features: AUC 0.9592 (95% interval 0.914 to 0.993) | accuracy 0.8333 | balanced accuracy 0.8390 (threshold 0.90)
+confusion matrix [rows real/ai, columns predicted real/ai]:
+ [[38 11]
+ [ 4 37]]
+  ai    vertical   n= 41 accuracy 0.902
+  real  horizontal n=  5 accuracy 0.800
+  real  vertical   n= 44 accuracy 0.773
+
+A current (motion-balanced) (accuracy per group at each threshold):
+ threshold  new_ai  new_real  old_ai  old_real  overall_acc
+       0.5   0.991     0.421   0.794     0.843        0.805
+       0.6   0.991     0.500   0.746     0.877        0.803
+       0.7   0.982     0.611   0.682     0.908        0.795
+       0.8   0.982     0.722   0.594     0.942        0.778
+       0.9   0.972     0.841   0.461     0.970        0.738
+
+B no detection-rate features (accuracy per group at each threshold):
+ threshold  new_ai  new_real  old_ai  old_real  overall_acc
+       0.5   0.991     0.444   0.785     0.834        0.798
+       0.6   0.991     0.508   0.728     0.867        0.791
+       0.7   0.991     0.571   0.669     0.903        0.785
+       0.8   0.982     0.714   0.593     0.940        0.776
+       0.9   0.972     0.865   0.461     0.971        0.740
+
+D = B + C (accuracy per group at each threshold):
+ threshold  new_ai  new_real  old_ai  old_real  overall_acc
+       0.5   0.991     0.437   0.783     0.837        0.798
+       0.6   0.991     0.540   0.740     0.884        0.806
+       0.7   0.982     0.635   0.670     0.916        0.795
+       0.8   0.982     0.714   0.591     0.940        0.775
+       0.9   0.954     0.849   0.446     0.972        0.732
