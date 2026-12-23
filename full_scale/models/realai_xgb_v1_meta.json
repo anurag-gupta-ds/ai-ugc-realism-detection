@@ -1,0 +1,32 @@
+{
+  "task": "real_vs_ai",
+  "feature_set": "B_no_flow",
+  "features": [
+    "face_detection_rate",
+    "pose_detection_rate",
+    "eye_openness_mean",
+    "eye_openness_std",
+    "blink_rate",
+    "mouth_open_mean",
+    "mouth_open_std",
+    "head_yaw_mean",
+    "head_yaw_std",
+    "shoulder_diff_mean",
+    "shoulder_diff_std",
+    "wrist_l_motion",
+    "wrist_r_motion",
+    "has_face_data",
+    "motion_jerk",
+    "frozen_frame_ratio",
+    "head_pitch_std",
+    "smile_intensity",
+    "torso_lean_angle"
+  ],
+  "threshold": 0.5,
+  "n_videos": 2029,
+  "n_ai": 1005,
+  "n_real": 1024,
+  "cv_accuracy": 0.783,
+  "cv_auc": 0.862,
+  "orientation_only_baseline": 0.72
+}

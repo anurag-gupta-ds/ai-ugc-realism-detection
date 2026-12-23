@@ -1,0 +1,6 @@
+sub-score,engine,features,clips with data %,AUC,mean motion-group AUC,shown as
+Face,xgboost,8,66.9,0.751,0.746,ok
+Eye,xgboost,3,66.9,0.634,0.654,weak
+Gesture,xgboost,3,96.7,0.683,0.73,ok
+Body,xgboost,4,98.7,0.788,0.77,ok
+Camera and background,xgboost,5,100.0,0.809,0.799,ok

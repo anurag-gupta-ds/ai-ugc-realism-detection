@@ -1,0 +1,4 @@
+model,AUC,mean motion-group AUC,new clips AUC,old clips AUC
+XGBoost (main),0.9003,0.8831,0.928,0.9102
+ST-GCN,0.8242,0.8184,0.825,0.8248
+Fusion (0.2 ST-GCN + 0.8 XGBoost),0.9065,0.8895,0.9438,0.9154

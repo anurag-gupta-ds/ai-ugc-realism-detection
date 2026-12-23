@@ -1,0 +1,145 @@
+torch 2.11.0+cu128 | device: cuda | xgboost 1.6.2 | base: D:\UGC_Project
+2351 clips | 26 features | XGBoost config {'d': 6, 'lr': 0.05, 'n': 300, 'mcw': 1} | weighting: balanced
+training pool 2236 (real 1139 / ai 1097) | locked test 90 (not used for any choice) | folds [443, 453, 445, 452, 443]
+
+XGBoost (main model), 5-fold grouped CV: AUC 0.8883 | mean AUC inside motion groups 0.8567 | threshold 0.496 | balanced accuracy 0.805
+loaded cached inputs: (2351, 5, 25, 95)
+face points detected: 0.51 of frames | body points detected: 0.79 | NaN left: 0
+graph: 95 joints (25 body + 70 face), 171 edges, connected: True (extra safety links added: 0)
+face visible in every frame: 705 of 2236 training clips (real 220 / ai 485) | filtered folds [140, 138, 146, 142, 139]
+
+ST-GCN (reused from stage 4): CV AUC 0.8242 on the 705 face-visible clips | models: 3 seeds
+
+Cross-validated comparison on the face-visible clips (same folds for all):
+                            model    AUC  mean motion-group AUC  new clips AUC  old clips AUC
+                   XGBoost (main) 0.9003                 0.8831         0.9280         0.9102
+                           ST-GCN 0.8242                 0.8184         0.8250         0.8248
+Fusion (0.2 ST-GCN + 0.8 XGBoost) 0.9065                 0.8895         0.9438         0.9154
+AUC gain of the fusion over XGBoost alone: median +0.0055 | 95% interval -0.0038 to +0.0169  (an interval that includes 0 = small, not conclusive)
+threshold, fusion (face visible): 0.806 | CV balanced accuracy 0.830 | real recall 0.855 | AI recall 0.806
+threshold, XGBoost only (all clips): 0.496 | CV balanced accuracy 0.805 | real recall 0.795 | AI recall 0.816
+Gesture: ST-GCN 0.674 vs XGBoost 0.663 on the same 136 clips (needs +0.03 to take over)
+Body: ST-GCN 0.723 vs XGBoost 0.813 on the same 137 clips (needs +0.03 to take over)
+
+Sub-scores (cross-validated; shown only if AUC >= 0.55, with a warning below 0.65):
+            sub-score  engine  features  clips with data %   AUC  mean motion-group AUC shown as
+                 Face xgboost         8               66.9 0.751                  0.746       ok
+                  Eye xgboost         3               66.9 0.634                  0.654     weak
+              Gesture xgboost         3               96.7 0.683                  0.730       ok
+                 Body xgboost         4               98.7 0.788                  0.770       ok
+Camera and background xgboost         5              100.0 0.809                  0.799       ok
+product functions ready: analyze(clip_id=...), analyze_video(path), render_report(report), record_prompt_test(before, after)
+PASS  XGBoost reloads and matches
+PASS  ST-GCN reloads and matches
+PASS  skeleton graph connected
+PASS  calibrators saved
+PASS  thresholds finite
+PASS  score range on the pool is inside 0-100
+
+vid_2130.mp4: likely AI-generated | Overall Realism Score 0.2/10 (10 = typical real) | P(AI) 0.9969 vs threshold 0.806 | model: XGBoost + ST-GCN
+Sub-scores:
+   Face                      0.1/5  
+   Eye                      n/a    hidden: its own cross-validated AUC is only 0.63, too weak to show
+   Gesture                   1.6/5  
+   Body                      0.8/5  
+   Camera and background     0.5/5  
+Defects, WHAT (XGBoost):
+   - [Face] variation of mouth opening is 1.1 std above typical real clips (0.0389 vs 0.0148)
+   - [Camera and background] camera movement is 0.6 std below typical real clips (0.000104 vs 0.0109)
+   - [Body] shoulder level (average) is 0.9 std below typical real clips (0.0125 vs 0.127)
+   - [Face] non-rigid face motion is 0.6 std below typical real clips (0.0496 vs 0.0989)
+   - [Gesture] right wrist motion is 0.8 std below typical real clips (0.0947 vs 1.22)
+Defects, WHERE (ST-GCN):  Arms and hands +0.10, Nose and face outline +0.08, Head points +0.08, Eyes +0.08
+Timeline: no all-frame landmarks for this clip, so no timeline
+Prompt advice (experimental): ask for calm, natural speech with moderate mouth movements that match the words, not exaggerated or over-animated mouth movements; ask for a natural, slightly asymmetric relaxed posture; ask for natural micro-expressions and small facial movements; ask for small natural hand gestures with both hands inside the frame
+   (true class: AI)
+
+vid_2131.mp4: likely AI-generated | Overall Realism Score 1.3/10 (10 = typical real) | P(AI) 0.975 vs threshold 0.806 | model: XGBoost + ST-GCN
+Sub-scores:
+   Face                      0.8/5  
+   Eye                      n/a    hidden: its own cross-validated AUC is only 0.63, too weak to show
+   Gesture                   1.0/5  
+   Body                      1.8/5  
+   Camera and background     0.1/5  
+Defects, WHAT (XGBoost):
+   - [Face] variation of mouth opening is 0.5 std above typical real clips (0.0256 vs 0.0148)
+   - [Camera and background] camera movement is 0.6 std below typical real clips (0.000932 vs 0.0109)
+   - [Gesture] right wrist motion is 0.8 std below typical real clips (0.0698 vs 1.22)
+   - [Gesture] left wrist motion is 0.7 std below typical real clips (0.192 vs 1.3)
+   - [Face] non-rigid face motion is 0.6 std below typical real clips (0.0539 vs 0.0989)
+Defects, WHERE (ST-GCN):  Nose and face outline +0.44, Eyes +0.41, Head points +0.29, Brows +0.29
+Timeline: no all-frame landmarks for this clip, so no timeline
+Prompt advice (experimental): ask for calm, natural speech with moderate mouth movements that match the words, not exaggerated or over-animated mouth movements; ask for small natural hand gestures with both hands inside the frame; ask for natural micro-expressions and small facial movements
+   (true class: AI)
+
+vid_2133.mp4: likely AI-generated | Overall Realism Score 0.2/10 (10 = typical real) | P(AI) 0.9971 vs threshold 0.806 | model: XGBoost + ST-GCN
+Sub-scores:
+   Face                      0.5/5  
+   Eye                      n/a    hidden: its own cross-validated AUC is only 0.63, too weak to show
+   Gesture                   0.5/5  
+   Body                      0.1/5  
+   Camera and background     0.1/5  
+Defects, WHAT (XGBoost):
+   - [Face] variation of mouth opening is 0.8 std above typical real clips (0.0323 vs 0.0148)
+   - [Camera and background] camera movement is 0.5 std below typical real clips (0.00293 vs 0.0109)
+   - [Body] shoulder level (average) is 0.9 std below typical real clips (0.0167 vs 0.127)
+   - [Gesture] right wrist motion is 0.7 std below typical real clips (0.167 vs 1.22)
+   - [Gesture] jerkiness of motion is 0.5 std below typical real clips (8.77 vs 59.8)
+Defects, WHERE (ST-GCN):  Nose and face outline +0.08, Head points +0.07, Arms and hands +0.07, Eyes +0.04
+Timeline: no all-frame landmarks for this clip, so no timeline
+Prompt advice (experimental): ask for calm, natural speech with moderate mouth movements that match the words, not exaggerated or over-animated mouth movements; ask for a natural, slightly asymmetric relaxed posture; ask for small natural hand gestures with both hands inside the frame; ask for small, slightly irregular natural movements like a real person, not perfectly smooth motion
+Notes: some features could not be measured (background shimmer, background brightness flicker); missing values push the score slightly towards AI, so this is less certain
+   (true class: AI)
+
+vid_2127.mp4: likely AI-generated | Overall Realism Score 3.7/10 (10 = typical real) | P(AI) 0.7147 vs threshold 0.496 | model: XGBoost only
+Sub-scores:
+   Face                      0.8/5  
+   Eye                      n/a    hidden: its own cross-validated AUC is only 0.63, too weak to show
+   Gesture                   2.1/5  
+   Body                      1.4/5  
+   Camera and background     3.1/5  
+Defects, WHAT (XGBoost):
+   - [Face] variation of mouth opening is 1.3 std above typical real clips (0.0415 vs 0.0148)
+   - [Body] motion of the person's area is 3.8 std above typical real clips (0.176 vs 0.0292)
+   - [Face] non-rigid face motion is 0.0 std below typical real clips (0.0976 vs 0.0989)
+   - [Camera and background] overall motion is 3.5 std above typical real clips (0.15 vs 0.028)
+   - [Eye] variation of eye openness is 1.5 std above typical real clips (0.0248 vs 0.0125)
+Timeline: timeline needs the face visible in every frame and all-frame landmarks
+Prompt advice (experimental): keep the face clearly visible in the frame the whole time (the face was lost in part of this clip, so face checks were limited); ask for calm, natural speech with moderate mouth movements that match the words, not exaggerated or over-animated mouth movements; ask for calmer body motion with small movements that match the speech; ask for natural micro-expressions and small facial movements; ask for calmer scene motion, not hyperactive movement
+Notes: ST-GCN not used: the face is not visible in every frame (or no landmarks), so the score comes from XGBoost alone
+   (true class: real)
+
+vid_2132.mp4: likely AI-generated | Overall Realism Score 4.3/10 (10 = typical real) | P(AI) 0.6071 vs threshold 0.496 | model: XGBoost only
+Sub-scores:
+   Face                     n/a    not available: these features were not measured (e.g. no face or hands visible)
+   Eye                      n/a    hidden: its own cross-validated AUC is only 0.63, too weak to show
+   Gesture                   1.9/5  
+   Body                      1.8/5  
+   Camera and background     3.2/5  
+Defects, WHAT (XGBoost):
+   - [Body] motion of the person's area is 1.4 std above typical real clips (0.0821 vs 0.0292)
+   - [Gesture] right wrist motion is 0.3 std below typical real clips (0.747 vs 1.22)
+   - [Body] torso lean is 0.1 std below typical real clips (6.44 vs 6.91)
+   - [Camera and background] overall motion is 1.9 std above typical real clips (0.0924 vs 0.028)
+   - [Camera and background] background brightness flicker is 0.7 std above typical real clips (0.06 vs 0.0331)
+Timeline: timeline needs the face visible in every frame and all-frame landmarks
+Prompt advice (experimental): make sure a real person's face is clearly visible and faces the camera (no face was found, so the face and eye checks could not run); ask for calmer body motion with small movements that match the speech; ask for small natural hand gestures with both hands inside the frame; ask for a natural, slightly shifting posture; ask for calmer scene motion, not hyperactive movement; ask for steady lighting in the whole scene
+Notes: ST-GCN not used: the face is not visible in every frame (or no landmarks), so the score comes from XGBoost alone | some features could not be measured (average eye openness, variation of eye openness, smile intensity); missing values push the score slightly towards AI, so this is less certain
+   (true class: real)
+
+vid_2137.mp4: likely real | Overall Realism Score 6.5/10 (10 = typical real) | P(AI) 0.2184 vs threshold 0.496 | model: XGBoost only
+Sub-scores:
+   Face                     n/a    not available: these features were not measured (e.g. no face or hands visible)
+   Eye                      n/a    hidden: its own cross-validated AUC is only 0.63, too weak to show
+   Gesture                   3.4/5  
+   Body                      2.6/5  
+   Camera and background     1.8/5  
+What stands out (XGBoost; the clip is judged real, so these are not defects):
+   - [Camera and background] background brightness flicker is 2.5 std above typical real clips (0.132 vs 0.0331)
+   - [Camera and background] camera movement is 0.6 std below typical real clips (0 vs 0.0109)
+   - [Body] torso lean is 0.6 std below typical real clips (1.71 vs 6.91)
+   - [Body] shoulder level (average) is 1.7 std above typical real clips (0.344 vs 0.127)
+Timeline: timeline needs the face visible in every frame and all-frame landmarks
+Prompt advice (experimental, optional because the clip is judged real): make sure a real person's face is clearly visible and faces the camera (no face was found, so the face and eye checks could not run); ask for steady lighting in the whole scene; ask for a handheld smartphone feel with subtle natural shake; ask for a natural, slightly shifting posture; ask for a relaxed upright posture with level shoulders
+Notes: ST-GCN not used: the face is not visible in every frame (or no landmarks), so the score comes from XGBoost alone | some features could not be measured (average eye openness, variation of eye openness); missing values push the score slightly towards AI, so this is less certain
+   (true class: real)
