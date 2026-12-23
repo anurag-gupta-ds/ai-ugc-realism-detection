@@ -4,6 +4,7 @@ An explainable evaluation layer for AI-generated user-generated-content (UGC) vi
 
 Industry project sponsored by **Website Vikreta** (mentor: **Shubham Gujarathi**), built at **Vishwakarma Institute of Technology (VIT), Pune** under the guidance of **Prof. Jyoti Madake**. Testing on Website Vikreta's videos shaped two features: a prompt rewrite that keeps your original prompt word for word, and a 2-second minimum clip length.
 
+Team: **Anurag Gupta**, **Amey Wani**
 
 ### 1. Video upload interface
 ![Video upload](reports/screenshots/front-end-video-upload_.png)
@@ -80,7 +81,7 @@ Included: the per-clip feature tables (`full_scale/data/features`) and the train
 - A new text-to-video generation can still change the person; use the generator's character or reference option.
 
 ## Authors
-Anurag Gupta
+Anurag Gupta, Amey Wani
 
 ## Licence
 Not decided yet (to be agreed with the sponsor and supervisor). Until a licence file is added, all rights are reserved.
