@@ -45,20 +45,23 @@ The GNN was too small a sample at pilot scale, which led to the full-scale real-
 
 ## Project structure
 ```
-pilot_100/        pilot phase on 100 clips: notebooks, features, pilot models
-full_scale/       final system (the model)
-  scripts/          data scripts and ugc_extract_hook.py
-  notebooks/        stage notebooks and the final system (history/ holds the earlier XGBoost notebooks)
-product/          web apps
-  final_app/        final web app: app_server.py and index.html
-  pilot_v0_1/       pilot web app (backend and frontend)
-reports/          screenshots and documents
-videos_import/    data-collection notebook
-data/, models/    README only: the full-scale data and trained models are not shared
+pilot_100/          pilot phase on 100 clips: notebooks, features, pilot models
+full_scale/         final system (the model)
+  scripts/            data scripts and ugc_extract_hook.py
+  notebooks/          stage notebooks and the final system (history/ holds the earlier XGBoost notebooks)
+  data_preparation/   data-collection, renaming and audit notebooks
+  data/features/      per-clip feature tables
+  models/             trained models (final_system holds the final system)
+  results/            cross-validation result tables
+product/            web apps
+  final_app/          final web app: app_server.py and index.html
+  pilot_v0_1/         pilot web app (backend and frontend)
+reports/            screenshots, life cycle report and code explanation
+videos_import/      data-collection scripts and notebook (API keys come from environment variables)
 ```
 
 ## Data and models
-The training videos (real phone-style clips and AI-generated clips), the frames, the landmarks, the feature tables and the private file mapping are not included: they come from other creators and AI tools. See `data/README.md` and `models/README.md`.
+Included: the per-clip feature tables (`full_scale/data/features`) and the trained models (`full_scale/models`). Not included: the videos, the frames, the landmark files and the private file-name mapping, because the videos come from other creators and AI tools. To rebuild from scratch, collect your own real and AI clips (3 to 15 seconds, a person visible) and run the scripts in `full_scale/scripts`, then the notebooks.
 
 ## Limitations
 - Moderate accuracy (balanced accuracy about 0.80 to 0.83); fast-moving real clips are more often called AI.
