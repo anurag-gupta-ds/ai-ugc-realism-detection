@@ -63,7 +63,9 @@ pilot-100/
 check motion*/
 
 # Repo layout extras (not pushed)
-full_scale/models/
+full_scale/models/*
 anaconda_projects/
+!full_scale/models/mediapipe/
+!full_scale/models/mediapipe/**/*.task
 *.db
 predictions_log.csv
